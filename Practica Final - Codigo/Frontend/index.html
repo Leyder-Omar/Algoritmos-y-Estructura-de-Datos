@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hoja de Cálculo Académica · EPIS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    EPIS · Hoja de Cálculo Académica
+  </div>
+  <div class="status-bar">
+    <div class="status-item" id="db-status">
+      <div class="dot-orange"></div>
+      <span>Conectando...</span>
+    </div>
+    <div class="status-item">
+      <span id="total-label">0 registros</span>
+    </div>
+    <div class="status-item">
+      <span id="undo-label">Undo: 0</span>
+    </div>
+  </div>
+</header>
+
+<!-- ── Layout ── -->
+<div class="app">
+
+  <!-- ── Sidebar ── -->
+  <aside>
+    <div class="section-label">Principal</div>
+    <button class="nav-btn active" data-panel="hoja" onclick="navTo('hoja', this)">
+      <span class="icon">📊</span> Hoja de Cálculo
+    </button>
+    <button class="nav-btn" data-panel="registro" onclick="navTo('registro', this)">
+      <span class="icon">➕</span> Registrar Estudiante
+    </button>
+    <button class="nav-btn" data-panel="buscar" onclick="navTo('buscar', this)">
+      <span class="icon">🔍</span> Buscar por Código
+    </button>
+
+    <div class="section-label">Algoritmos</div>
+    <button class="nav-btn" onclick="ordenarPromedio()">
+      <span class="icon">⬇</span> QuickSort · Promedio
+    </button>
+    <button class="nav-btn" onclick="ordenarCodigo()">
+      <span class="icon">🔤</span> MergeSort · Código
+    </button>
+    <button class="nav-btn" id="undo-btn" onclick="deshacer()">
+      <span class="icon">↩</span> Deshacer (Undo)
+    </button>
+
+    <div class="section-label">Operaciones</div>
+    <button class="nav-btn" data-panel="cola" onclick="navTo('cola', this)">
+      <span class="icon">🎫</span> Cola de Atención
+    </button>
+    <button class="nav-btn" data-panel="estadisticas" onclick="navTo('estadisticas', this)">
+      <span class="icon">📈</span> Estadísticas
+    </button>
+
+    <div class="sidebar-stats" id="sidebar-stats">
+      <div class="stat">
+        <span>Estudiantes</span>
+        <span id="sb-total">—</span>
+      </div>
+      <div class="stat">
+        <span>Promedio</span>
+        <span id="sb-media">—</span>
+      </div>
+      <div class="stat">
+        <span>En Cola</span>
+        <span id="sb-cola">—</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <main>
+
+    <!-- Panel: Hoja de Cálculo -->
+    <div class="panel active" id="panel-hoja">
+      <div>
+        <div class="page-title">Hoja de Cálculo <span>Académica</span></div>
+        <div class="page-sub">Lista dinámica + Tabla Hash · EPIS Estructuras de Datos</div>
+      </div>
+      <div class="toolbar">
+        <div class="search-wrap" style="flex:1; max-width:300px">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-input" placeholder="Filtrar por nombre o código..." oninput="filtrarTabla()" />
+        </div>
+        <button class="btn btn-primary" onclick="cargarHoja()">↻ Recargar</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Código</th>
+              <th>Nombre Completo</th>
+              <th>N1</th>
+              <th>N2</th>
+              <th>N3</th>
+              <th>Promedio</th>
+              <th>Estado</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tabla-body">
+            <tr><td colspan="9" class="empty">Cargando datos...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Panel: Registrar -->
+    <div class="panel" id="panel-registro">
+      <div>
+        <div class="page-title">Registrar <span>Estudiante</span></div>
+        <div class="page-sub">Inserta en Lista Dinámica + indexa en Tabla Hash + persiste en Firebird</div>
+      </div>
+      <div class="form-card">
+        <div class="form-title">📋 Nuevo Registro</div>
+        <div class="form-grid">
+          <div class="form-group" style="grid-column: 1/-1">
+            <label>Código Único</label>
+            <input id="f-codigo" type="text" placeholder="Ej: 2024006" />
+          </div>
+          <div class="form-group" style="grid-column: 1/-1">
+            <label>Apellidos y Nombres</label>
+            <input id="f-nombre" type="text" placeholder="Ej: Rosa Mamani Quispe" />
+          </div>
+          <div class="form-group">
+            <label>Nota 1 (0–20)</label>
+            <input id="f-nota1" type="number" min="0" max="20" step="0.5" placeholder="0–20" />
+          </div>
+          <div class="form-group">
+            <label>Nota 2 (0–20)</label>
+            <input id="f-nota2" type="number" min="0" max="20" step="0.5" placeholder="0–20" />
+          </div>
+          <div class="form-group">
+            <label>Nota 3 (0–20)</label>
+            <input id="f-nota3" type="number" min="0" max="20" step="0.5" placeholder="0–20" />
+          </div>
+          <div class="form-group">
+            <label>Promedio Calculado</label>
+            <input id="f-promedio" type="text" readonly placeholder="Auto" style="opacity:0.5" />
+          </div>
+        </div>
+        <div style="display:flex; gap:10px">
+          <button class="btn btn-primary" onclick="registrarEstudiante()">✔ Registrar</button>
+          <button class="btn" onclick="limpiarFormRegistro()">✕ Limpiar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel: Buscar -->
+    <div class="panel" id="panel-buscar">
+      <div>
+        <div class="page-title">Búsqueda <span>Indexada</span></div>
+        <div class="page-sub">Tabla Hash · O(1) promedio · sin barrido secuencial</div>
+      </div>
+      <div class="form-card">
+        <div class="form-title">🔍 Buscar por Código</div>
+        <div style="display:flex; gap:10px; align-items:flex-end">
+          <div class="form-group" style="flex:1">
+            <label>Código del Estudiante</label>
+            <input id="b-codigo" type="text" placeholder="Ej: 2024001" onkeydown="if(event.key==='Enter') buscarEstudiante()" />
+          </div>
+          <button class="btn btn-primary" onclick="buscarEstudiante()">Buscar O(1)</button>
+        </div>
+      </div>
+      <div id="resultado-busqueda"></div>
+    </div>
+
+    <!-- Panel: Cola -->
+    <div class="panel" id="panel-cola">
+      <div>
+        <div class="page-title">Cola de <span>Atención</span></div>
+        <div class="page-sub">Estructura FIFO · Enqueue/Dequeue O(1)</div>
+      </div>
+      <div class="toolbar">
+        <button class="btn btn-primary" onclick="abrirModalCola()">+ Encolar Estudiante</button>
+        <button class="btn btn-warn" onclick="atenderEstudiante()">▶ Atender Siguiente</button>
+      </div>
+      <div id="lista-cola" class="cola-list">
+        <div class="empty">Cola vacía</div>
+      </div>
+    </div>
+
+    <!-- Panel: Estadísticas -->
+    <div class="panel" id="panel-estadisticas">
+      <div>
+        <div class="page-title">Analítica y <span>Estadísticas</span></div>
+        <div class="page-sub">Acumulación recursiva O(n) · Media de cohorte</div>
+      </div>
+      <div class="stats-grid" id="stats-grid">
+        <div class="empty" style="grid-column:1/-1">Cargando estadísticas...</div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ── Toast container ── -->
+<div id="toast-container"></div>
+
+<!-- ── Modal Editar ── -->
+<div class="modal-overlay" id="modal-editar">
+  <div class="modal">
+    <div class="modal-title">✏️ Editar Estudiante</div>
+    <div class="form-grid">
+      <div class="form-group" style="grid-column:1/-1">
+        <label>Nombre Completo</label>
+        <input id="e-nombre" type="text" />
+      </div>
+      <div class="form-group">
+        <label>Nota 1</label>
+        <input id="e-nota1" type="number" min="0" max="20" step="0.5" />
+      </div>
+      <div class="form-group">
+        <label>Nota 2</label>
+        <input id="e-nota2" type="number" min="0" max="20" step="0.5" />
+      </div>
+      <div class="form-group">
+        <label>Nota 3</label>
+        <input id="e-nota3" type="number" min="0" max="20" step="0.5" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="cerrarModal('modal-editar')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarEdicion()">Guardar Cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modal Cola ── -->
+<div class="modal-overlay" id="modal-cola">
+  <div class="modal">
+    <div class="modal-title">🎫 Encolar Estudiante</div>
+    <div class="form-grid">
+      <div class="form-group" style="grid-column:1/-1">
+        <label>Código del Estudiante</label>
+        <input id="c-codigo" type="text" placeholder="Ej: 2024001" />
+      </div>
+      <div class="form-group" style="grid-column:1/-1">
+        <label>Motivo de Atención</label>
+        <input id="c-motivo" type="text" placeholder="Ej: Revisión de notas" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="cerrarModal('modal-cola')">Cancelar</button>
+      <button class="btn btn-primary" onclick="encolarEstudiante()">Encolar</button>
+    </div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
